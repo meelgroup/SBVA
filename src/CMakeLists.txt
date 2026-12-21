@@ -36,6 +36,16 @@ endif()
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cpp.in"
   "${CMAKE_CURRENT_BINARY_DIR}/GitSHA1.cpp" @ONLY)
 
+# Eigen is header-only; the bundled copy is a fallback for builds without one.
+find_package(Eigen3 3.4 QUIET NO_MODULE)
+if(Eigen3_FOUND)
+    get_target_property(SBVA_EIGEN_INCLUDE Eigen3::Eigen INTERFACE_INCLUDE_DIRECTORIES)
+    message(STATUS "Eigen: using ${SBVA_EIGEN_INCLUDE}")
+else()
+    set(SBVA_EIGEN_INCLUDE ${PROJECT_SOURCE_DIR}/eigen-3.4.0/)
+    message(STATUS "Eigen: using the bundled eigen-3.4.0")
+endif()
+
 add_library(sbva
     sbva.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/GitSHA1.cpp)
@@ -44,11 +54,12 @@ target_include_directories(sbva
   PRIVATE
     ${PROJECT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}
-    ${PROJECT_SOURCE_DIR}/eigen-3.4.0/
   PUBLIC
     $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+
+target_include_directories(sbva SYSTEM PRIVATE ${SBVA_EIGEN_INCLUDE})
 
 set_target_properties(sbva PROPERTIES
     VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
