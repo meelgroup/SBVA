@@ -66,7 +66,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: sbva-win64.exe
-        path: Release\sbva.exe
+        path: Release\sbva-win.exe
 
   publish:
     needs: build
@@ -79,7 +79,13 @@ jobs:
       with:
         path: artifacts
 
+    # every binary is called sbva or sbva-win.exe: name each after its artifact
+    - name: Name the binaries after their platform
+      run: |
+        mkdir dist
+        for d in artifacts/*/; do cp "$d"* "dist/$(basename "$d")"; done
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
-        files: artifacts/**/*
+        files: dist/*
