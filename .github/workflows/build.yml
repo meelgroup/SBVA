@@ -68,4 +68,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: sbva-win64.exe
-        path: Release\sbva.exe
+        path: Release\sbva-win.exe
